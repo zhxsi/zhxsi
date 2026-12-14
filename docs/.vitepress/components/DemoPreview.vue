@@ -50,7 +50,7 @@
     <div
       class="border-t border-stone-200 bg-stone-50 px-4 py-2 text-[11px] text-stone-500"
     >
-      提示：实时图表通过 <code class="font-mono">/api</code> 代理访问配套 NestJS 后端（<code class="font-mono">127.0.0.1:3000</code>），请先在
+      提示：实时图表根据环境变量 <code class="font-mono">VITE_BASE_URL</code> 请求配套 NestJS 后端，请先在
       <code class="font-mono">E:\workspaces\study\nest</code> 运行
       <code class="font-mono">pnpm run start:dev</code>。
     </div>

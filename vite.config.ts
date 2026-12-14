@@ -110,7 +110,7 @@ function toPort(port: string) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, envDir);
   const isProduction = mode === "production";
-  const apiProxyTarget = env["VITE_API_PROXY_TARGET"];
+  const apiProxyTarget = env["VITE_BASE_URL"];
   const apiProxy = apiProxyTarget
     ? {
         "/api": {

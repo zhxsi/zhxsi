@@ -176,6 +176,6 @@ export function createRequest(defaults: RequestConfig = {}): RequestClient {
   });
 }
 
-const apiBaseURL = (import.meta.env.VITE_API_BASE_URL ?? '').trim();
+const baseURL = (import.meta.env.VITE_BASE_URL ?? '').trim();
 
-export const request = createRequest(apiBaseURL ? { baseURL: apiBaseURL } : {});
+export const request = createRequest(baseURL ? { baseURL } : {});

@@ -9,7 +9,7 @@ const envMode =
   process.env['APP_ENV_MODE'] ||
   (process.env['NODE_ENV'] === 'production' ? 'production' : 'development');
 const env = loadEnv(envMode, envDir);
-const apiProxyTarget = env['VITE_API_PROXY_TARGET'];
+const apiProxyTarget = env['VITE_BASE_URL'];
 const apiProxy = apiProxyTarget
   ? {
       '/api': {

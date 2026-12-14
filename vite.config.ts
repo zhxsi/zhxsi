@@ -110,6 +110,15 @@ function toPort(port: string) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, envDir);
   const isProduction = mode === "production";
+  const apiProxyTarget = env["VITE_API_PROXY_TARGET"];
+  const apiProxy = apiProxyTarget
+    ? {
+        "/api": {
+          target: apiProxyTarget,
+          changeOrigin: true
+        }
+      }
+    : {};
 
   return {
     plugins: [
@@ -138,7 +147,20 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       host: env["VITE_APP_HOST"] || defaultHost,
-      port: toPort(env["VITE_APP_PORT"])
+      port: toPort(env["VITE_APP_PORT"]),
+      proxy: {
+        ...apiProxy,
+        "/docs": {
+          target: "http://127.0.0.1:5173",
+          changeOrigin: true,
+          ws: true
+        }
+      }
+    },
+    preview: {
+      host: env["VITE_APP_HOST"] || defaultHost,
+      port: toPort(env["VITE_APP_PORT"]),
+      proxy: apiProxy
     },
     build: {
       minify: isProduction,

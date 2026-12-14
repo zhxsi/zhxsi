@@ -27,3 +27,5 @@ auto-imports.d.ts
 components.d.ts
 .eslintrc-auto-import.json
 vite.config.ts.*
+docs/.vitepress/cache
+docs/.vitepress/dist

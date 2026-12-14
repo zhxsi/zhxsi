@@ -1,3 +1,4 @@
+import { resolveMockChartApi } from '@/mocks/charts';
 import { isApiResponse } from '@/types/api';
 import type { TypeGuard } from '@/types/api';
 
@@ -9,6 +10,7 @@ export interface RequestConfig {
   baseURL?: string;
   timeout?: number;
   headers?: Record<string, string>;
+  useMockFallback?: boolean;
 }
 
 export interface RequestOptions<T> {
@@ -137,12 +139,23 @@ export function createRequest(defaults: RequestConfig = {}): RequestClient {
     }
 
     try {
-      const response = await fetch(fullUrl, init);
-      if (!response.ok) {
-        throw new RequestError(`HTTP ${response.status}`, { status: response.status });
+      let raw: unknown;
+
+      if (defaults.useMockFallback && method === 'GET') {
+        const mockPayload = await resolveMockChartApi(fullUrl, init.signal ?? undefined);
+        if (mockPayload !== undefined) {
+          raw = mockPayload;
+        }
       }
 
-      const raw: unknown = await response.json();
+      if (raw === undefined) {
+        const response = await fetch(fullUrl, init);
+        if (!response.ok) {
+          throw new RequestError(`HTTP ${response.status}`, { status: response.status });
+        }
+        raw = await response.json();
+      }
+
       if (!isApiResponse(raw, isData)) {
         throw new RequestError('接口响应数据结构不符合预期');
       }
@@ -177,5 +190,8 @@ export function createRequest(defaults: RequestConfig = {}): RequestClient {
 }
 
 const baseURL = (import.meta.env.VITE_BASE_URL ?? '').trim();
+const useMockFallback = import.meta.env.PROD && !baseURL;
 
-export const request = createRequest(baseURL ? { baseURL } : {});
+export const request = createRequest(
+  baseURL ? { baseURL } : { useMockFallback }
+);

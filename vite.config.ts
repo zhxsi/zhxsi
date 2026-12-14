@@ -1,4 +1,7 @@
+import { copyFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { defineConfig, loadEnv } from "vite";
+import type { Plugin } from "vite";
 import vue from "@vitejs/plugin-vue";
 import VueRouter from "vue-router/vite";
 import { fileURLToPath, URL } from "node:url";
@@ -107,6 +110,23 @@ function toPort(port: string) {
     : defaultPort;
 }
 
+function spaFallback404Plugin(): Plugin {
+  let outDir = "dist";
+  return {
+    name: "spa-fallback-404",
+    configResolved(config) {
+      outDir = config.build.outDir;
+    },
+    closeBundle() {
+      const indexHtml = resolve(outDir, "index.html");
+      const notFoundHtml = resolve(outDir, "404.html");
+      if (existsSync(indexHtml)) {
+        copyFileSync(indexHtml, notFoundHtml);
+      }
+    }
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, envDir);
   const isProduction = mode === "production";
@@ -136,7 +156,8 @@ export default defineConfig(({ mode }) => {
         logs: false
       }),
       vue(),
-      tailwindcss()
+      tailwindcss(),
+      spaFallback404Plugin()
     ],
     envDir,
     publicDir: false,

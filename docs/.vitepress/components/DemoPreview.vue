@@ -50,9 +50,7 @@
     <div
       class="border-t border-stone-200 bg-stone-50 px-4 py-2 text-[11px] text-stone-500"
     >
-      提示：实时图表根据环境变量 <code class="font-mono">VITE_BASE_URL</code> 请求配套 NestJS 后端，请先在
-      <code class="font-mono">E:\workspaces\study\nest</code> 运行
-      <code class="font-mono">pnpm run start:dev</code>。
+      提示：开发环境通过 <code class="font-mono">VITE_BASE_URL</code> 请求本地 NestJS 后端；线上纯静态托管未配置公网后端时自动启用内置演示数据。
     </div>
   </div>
 </template>
